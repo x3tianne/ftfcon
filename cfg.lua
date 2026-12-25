@@ -110,7 +110,7 @@ function cfg.validate()
 		return nil, "Invalid field (cfg.polling_interval must be >= 1)"
 	end
 	if cfg.polling_interval > 60 then
-		return nil, "Invalid field (cfg.polling_interval must be <= 60; change this maximum value in util.lua at your own risk!)"
+		return nil, "Invalid field (cfg.polling_interval must be <= 60; manually change this in cfg.validate() at your own risk!)"
 	end
 
 
@@ -241,7 +241,7 @@ function cfg.validate()
 		end
 
 		if cfg.fan.pwm.max > 100 then
-			return nil, "Invalid field (cfg.fan.pwm.min must be <= 100; this safety feature can be disabled by setting fan.pwm_override = true in cfg.lua, but note that PWM fans can behave unpredictably and/or fail when set to greater than 100% power)"
+			return nil, "Invalid field (cfg.fan.pwm.max must be <= 100; this safety feature can be disabled by setting fan.pwm_override = true in cfg.lua, but note that PWM fans can behave unpredictably and/or fail when set to greater than 100% power)"
 		end
 	end
 
@@ -252,6 +252,8 @@ function cfg.validate()
 		if not util.is_int(cfg.fan.fallback_mode) then
 			return nil, "Invalid field (cfg.fan.fallback_mode must be an integer)"
 		end
+	else
+		cfg.fan.fallback_mode = util.const.fan_control_mode.auto
 	end
 
 

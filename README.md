@@ -34,7 +34,7 @@ For more information see [Compatibility](#compatibility)
 * **Architecture:** GNU/Linux x86-64
 * **GPU type:** NVIDIA
 * **Fan control/IO driver:** Any that expose writeable PWM fan controls via hwmon (most commonly nct6775)
-* **Dependencies:** LuaJIT 2.1, up-to-date Nvidia drivers (including the NVML library)
+* **Dependencies:** LuaJIT 2.1, up-to-date NVIDIA drivers (including the NVML library)
 
 
 ## Installation
@@ -65,7 +65,7 @@ Only NVIDIA GPUs are supported at present, although I plan to include AMD in the
 
 Fan control/IO driver needs to expose writeable PWM fan controls via hwmon; many common drivers, such as nct6775, do this.
 
-Requires LuaJIT and up-to-date Nvidia drivers (including the NVML library).
+Requires LuaJIT and up-to-date NVIDIA drivers (including the NVML library).
 
 
 ## Planned Updates

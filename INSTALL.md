@@ -83,7 +83,7 @@
 
 ```
 [Unit]
-Description=ftfcon - A GNU/Linux service to control a PWM fan based on GPU temperatur>
+Description=ftfcon - A GNU/Linux service to control a PWM fan based on GPU temperature.
 
 [Service]
 Type=simple
@@ -112,6 +112,6 @@ WantedBy=multi-user.target
 
 ## Start systemd service
 
-10. Enabable and start ftfcon; run `sudo systemctl enable -now ftfcon`
+10. Enable and start ftfcon; run `sudo systemctl enable -now ftfcon`
 
 11. Check ftfcon is running correctly; run `systemctl status ftfcon` (should show as Enabled and Active with a splash screen/license message in the journal)

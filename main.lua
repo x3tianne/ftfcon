@@ -154,7 +154,7 @@ local function calc_pwm_pct(temp)
 	local pct = cfg.fan.pwm.min + (
 		((temp - cfg.gpu.temp.min) / temp_range) * 
 		pwm_range)
-	if not cfg.fan.pwm.override then
+	if not cfg.fan.pwm_override then
 		pct = math.max(cfg.fan.pwm.min, math.min(cfg.fan.pwm.max, pct))
 	end
 
@@ -221,13 +221,7 @@ end
 
 -- STOP FUNCTION
 
-local function stop(force)
-	force = force or false
-	if type(force) ~= "boolean" then
-		force = false
-	end
-
-
+local function stop()
 	gpu.release()
 
 
@@ -275,7 +269,7 @@ if stop_ok then
 	log.write(1, "Stopped cleanly")
 else
 	log.write(2, "Wasn't able to stop cleanly: " .. stop_err)
-	stop(true)
+	stop()
 	os.exit(util.const.exit_code.unexpected_err)
 end
 

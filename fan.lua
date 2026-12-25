@@ -61,7 +61,8 @@ local function find_pwm()
 		local has_enable = util.read_file(enable_path)
 
 		if has_pwm and has_enable then
-			return pwm_path
+			local writeable, writeable_err = util.is_writeable(pwm)
+			return writeable, "Fan ID " .. cfg.fan.id .. " was found, but couldn't be written to: " .. writeable_err
 		end
 	end
 
@@ -69,28 +70,6 @@ local function find_pwm()
 
 
 	return nil, "No compatible fan found with ID " .. cfg.fan.id
-end
-
-
-local function set_manual()
-	if not enable then
-		return nil, "Internal error"
-	end
-
-
-
-
-	return util.write_file(enable, 1)
-end
-local function set_auto()
-	if not enable then
-		return nil, "Internal error"
-	end
-
-
-
-
-	return util.write_file(enable, 5)
 end
 
 
@@ -121,7 +100,7 @@ function fan.init(cfg_fan_entry)
 	initialised = true
 
 
-	local manual, manual_err = set_manual()
+	local manual, manual_err = util.write_file(enable, util.const.fan_control_mode.manual)
 	if not manual then
 		return nil, "Couldn't set manual control: " .. manual_err
 	end
@@ -151,7 +130,7 @@ function fan.release()
 	end
 
 
-	local auto, auto_err = set_auto()
+	local auto, auto_err = util.write_file(enable, cfg.fan.fallback_mode)
 	if not auto then
 		return nil, "Fan release failed: " .. auto_err
 	end

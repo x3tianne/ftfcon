@@ -22,10 +22,9 @@ local util = {}
 
 util.const = {
 	fan_control_mode = {
-		superio = {
-			manual = 1,
-			auto = 2,
-		},
+		off = 0,
+		manual = 1,
+		auto = 5,
 	},
 
 
@@ -41,7 +40,7 @@ util.const = {
 
 
 util.program_info = {
-	version = "0.1.0",
+	version = "0.1.1",
 	version_long = "Flint",
 }
 util.program_info.disclaimer = "(c) 2026 https://3tianne.dev"
