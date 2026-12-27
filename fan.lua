@@ -61,8 +61,8 @@ local function find_pwm()
 		local has_enable = util.read_file(enable_path)
 
 		if has_pwm and has_enable then
-			local writeable, writeable_err = util.is_writeable(pwm)
-			return writeable, "Fan ID " .. cfg.fan.id .. " was found, but couldn't be written to: " .. writeable_err
+			local writable, writable_err = util.is_writable(pwm_path)
+			return writable, writable_err
 		end
 	end
 

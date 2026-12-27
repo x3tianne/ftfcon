@@ -10,9 +10,9 @@ To view a copy of the license, visit https://creativecommons.org/licenses/by-sa/
 
 
 
-------------------------------
--- CONFIG TABLE - edit this --
-------------------------------
+----------------------------------------------------
+-- CONFIG - stop ftfcon before making any changes --
+----------------------------------------------------
 
 
 local cfg = {
@@ -97,7 +97,7 @@ function cfg.validate()
 
 
 
-	-- GENERAL CONFIG
+	-- GENERAL CONFIG VALIDATION
 
 	-- cfg.polling_interval
 	if cfg.polling_interval == nil then
@@ -116,7 +116,7 @@ function cfg.validate()
 
 
 
-	-- GPU CONFIG
+	-- GPU CONFIG VALIDATION
 
 	-- cfg.gpu.timeout
 	if cfg.gpu.timeout == nil then
@@ -181,7 +181,7 @@ function cfg.validate()
 	end
 
 
-	-- FAN CONFIG
+	-- FAN CONFIG VALIDATION
 
 	-- cfg.fan.timeout
 	if cfg.fan.timeout == nil then
@@ -246,7 +246,7 @@ function cfg.validate()
 	end
 
 
-	-- FAN FALLBACK MODE
+	-- FAN FALLBACK MODE VALIDATION/SETUP
 
 	if cfg.fan.fallback_mode ~= nil then
 		if not util.is_int(cfg.fan.fallback_mode) then

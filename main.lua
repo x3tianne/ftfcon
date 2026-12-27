@@ -20,24 +20,12 @@ local ffi = require("ffi")
 
 local log = require("log")
 local util = require("util")
-
-
 local cfg = require("cfg")
 
 
+local signals = require("signals")
 local fan = require("fan")
 local gpu = require("gpu")
-
-
-
-
----------------
--- VARIABLES --
----------------
-
-
-local last_fan_write = os.time()
-local last_gpu_read = os.time()
 
 
 
@@ -54,16 +42,17 @@ local function init()
 	end
 
 
-	-- FAN MODULE INITIALISATION
+	local signals_ok, signals_err = signals.init()
+	if not signals_ok then
+		return false, "Signals initialisation failed: " .. signals_err, util.const.exit_code.gen_err
+	end
 
 
 	local fan_ok, fan_err = fan.init(cfg.fan)
 	if not fan_ok then
-		return false, "Fan module initialisation failed: " .. fan_err, util.const.exit_code.third_party_err
+		return false, "Fan module initialisation failed: " .. fan_err, util.const.exit_code.gen_err
 	end
 
-
-	-- GPU MODULE INITIALISATION
 
 	local gpu_ok, gpu_err = gpu.init(cfg.gpu)
 	if not gpu_ok then
@@ -77,59 +66,6 @@ local function init()
 	return true
 end
 
-
--- SIGNAL HANDLING
-
-local sig_set
-local sig_block = 0
-local sig_list = {
-	terminal_close = 1,
-	interrupt = 2,
-	terminate = 15,
-}
-
-local function signals()
-	ffi.cdef[[
-		typedef struct {
-			unsigned long __val[16];
-		} sigset_t;
-
-		struct timespec {
-			long tv_sec;
-			long tv_nsec;
-		};
-
-		int sigemptyset(sigset_t *set);
-		int sigaddset(sigset_t *set, int signum);
-		int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);
-
-		int sigtimedwait(
-			const sigset_t *set,
-			void *info,
-			const struct timespec *timeout
-		);
-	]]
-
-
-	sig_set = ffi.new("sigset_t")
-
-	assert(ffi.C.sigemptyset(sig_set) == 0)
-	for _, sig in pairs(sig_list) do
-		assert(ffi.C.sigaddset(sig_set, sig) == 0)
-	end
-	assert(
-		ffi.C.sigprocmask(sig_block, sig_set, nil) == 0,
-		"Failed to configure signal handling"
-	)
-
-
-
-
-	return true
-end
-
-
--- MAIN FUNCTION
 
 local function calc_pwm_pct(temp)
 	if not temp
@@ -163,6 +99,9 @@ local function calc_pwm_pct(temp)
 
 	return pct
 end
+
+local last_fan_write = os.time()
+local last_gpu_read = os.time()
 local function main()
 	local running = true
 
@@ -205,7 +144,7 @@ local function main()
 		local gpu_dt = os.time() - last_gpu_read
 		local fan_dt = os.time() - last_fan_write
 		if gpu_dt >= cfg.gpu.timeout then
-			return nil, "Last GPU read time exceeds timeout limit"
+			return nil, "GPU read timeout - check that GPU drivers are running and responsive eg. by running nvidia-smi"
 		end
 		if fan_dt >= cfg.fan.timeout then
 			return nil, "Last fan write time exceeds timeout limit"
@@ -218,8 +157,6 @@ local function main()
 	return true
 end
 
-
--- STOP FUNCTION
 
 local function stop()
 	gpu.release()
@@ -241,28 +178,27 @@ end
 ---------------
 
 
-local signals_ok, signals_err = signals()
-if signals_ok then
-	log.write(1, "Signal initialisation [OK]")
-else
-	log.fail_and_exit("Couldn't set up signals", util.const.exit_code.gen_err)
-end
-
+-- INITIALISE MODULES
 
 local init_ok, init_err, init_exit_code = init()
 if init_ok then
-	log.write(1, "Hardware control initialisation [OK]")
-	log.write(0, util.program_info.disclaimer_init)
+	log.write(1, "Initialisation OK")
 else
 	log.fail_and_exit(init_err, init_exit_code)
 end
 
 
+-- START MAIN LOOP
+
+log.write(0, "Starting ftfcon...")
+log.write(0, util.program_info.disclaimer_init)
 local main_ok, main_err = xpcall(main, debug.traceback)
 if not main_ok then
 	log.write(3, "Unexpected error in the main loop: " .. tostring(main_err))
 end
 
+
+-- STOP MAIN LOOP
 
 local stop_ok, stop_err = stop()
 if stop_ok then

@@ -21,13 +21,6 @@ local util = {}
 
 
 util.const = {
-	fan_control_mode = {
-		off = 0,
-		manual = 1,
-		auto = 5,
-	},
-
-
 	exit_code = {
 		ok = 0,
 		unexpected_err = 1,
@@ -35,12 +28,25 @@ util.const = {
 		cfg_err = 78,
 		third_party_err = 69,
 		rw_err = 74,
-	}
+	},
+
+	signals_list = {
+		terminal_close = 1,
+		interrupt = 2,
+		terminate = 15,
+	},
+
+
+	fan_control_mode = {
+		off = 0,
+		manual = 1,
+		auto = 5,
+	},
 }
 
 
 util.program_info = {
-	version = "0.1.1",
+	version = "0.2.0",
 	version_long = "Flint",
 }
 util.program_info.disclaimer = "(c) 2026 https://3tianne.dev"
@@ -54,8 +60,6 @@ util.program_info.disclaimer_init = "\n\n---------------------------------------
 -- GENERAL UTILITY FUNCTIONS --
 -------------------------------
 
-
--- FILE READ/WRITE
 
 function util.read_file(path)
 	if not path then
@@ -115,7 +119,7 @@ function util.write_file(path, value)
 
 	return true
 end
-function util.is_writeable(path)
+function util.is_writable(path)
 	if not path then
 		return nil, "No file path provided"
 	end
@@ -136,11 +140,9 @@ function util.is_writeable(path)
 
 
 
-	return true
+	return path
 end
 
-
--- TYPE CHECKING
 
 function util.is_int(x)
 	return type(x) == "number"
