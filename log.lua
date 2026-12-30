@@ -49,7 +49,7 @@ local style = {
 
 -- RETURNED FUNCTIONS
 
-function log.write(lvl, msg, noprefix)
+function log.write(lvl, msg)
 	lvl = lvl or 0
 	if type(lvl) ~= "number" or lvl ~= math.floor(lvl) then
 		lvl = 0
@@ -59,19 +59,7 @@ function log.write(lvl, msg, noprefix)
 	msg = tostring(msg)
 
 
-	if noprefix == nil then
-		noprefix = true
-	end
-	if type(noprefix) ~= "boolean" then
-		noprefix = true
-	end
-
-
-	local prefix = "[ftfcon]"
 	local stylised_msg = ""
-	if not noprefix then
-		stylised_msg = stylised_msg .. prefix
-	end
 
 	if lvl == 1 then
 		stylised_msg = stylised_msg .. style.green .. "[SUCCESS]" .. style.reset .. " "
