@@ -8,8 +8,6 @@ To view a copy of the license, visit https://creativecommons.org/licenses/by-sa/
 ]]
 
 
-
-
 ------------------
 -- DEPENDENCIES --
 ------------------
@@ -35,6 +33,8 @@ ffi.cdef[[
 		void *info,
 		const struct timespec *timeout
 	);
+
+	int errno;
 ]]
 
 
@@ -48,7 +48,9 @@ local util = require("util")
 ---------------
 
 
-local signals = {}
+local signals = {
+	sig_set = nil,
+}
 local initialised = false
 
 
@@ -67,23 +69,50 @@ function signals.init()
 	end
 
 
-	local sig_set = ffi.new("sigset_t")
-	local sig_block = 0
-	local sig_list = {
-		
-	}
+	signals.sig_set = ffi.new("sigset_t")
 
-	if ffi.C.sigemptyset(sig_set) ~= 0 then
+	if ffi.C.sigemptyset(signals.sig_set) ~= 0 then
 		return false, "sigemptyset() failed"
 	end
-	for sig_desc, sig_num in pairs(util.signals_list) do
-		if ffi.C.sigaddset(sig_set, sig_num) ~= 0 then
+	for sig_desc, sig_num in pairs(util.const.signals_list) do
+		if ffi.C.sigaddset(signals.sig_set, sig_num) ~= 0 then
 			return false, "sigaddset() failed to add signal " .. sig_desc .. "(" .. sig_num .. ")"
 		end
 	end
-	if ffi.C.sigprocmask(sig_block, sig_set, nil) ~= 0 then
-		return false, "sigprocmask() failed to set up signal blocking"
+
+	if ffi.C.sigprocmask(1, signals.sig_set, nil) ~= 0 then
+		return false, "sigprocmask() failed"
 	end
+
+
+	initialised = true
+
+
+
+
+	return true
+end
+
+function signals.release()	
+	if not initialised then
+		return true
+	end
+
+
+	signals.sig_set = ffi.new("sigset_t")
+
+	if ffi.C.sigemptyset(signals.sig_set) ~= 0 then
+		return false, "sigemptyset() failed"
+	end
+
+	local unblock = 2
+	if ffi.C.sigprocmask(unblock, signals.sig_set, nil) ~= 0 then
+		return false, "sigprocmask() failed"
+	end
+
+
+	initialised = false
+	signals.sig_set = nil
 
 
 

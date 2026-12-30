@@ -8,8 +8,6 @@ To view a copy of the license, visit https://creativecommons.org/licenses/by-sa/
 ]]
 
 
-
-
 ------------------
 -- DEPENDENCIES --
 ------------------
@@ -112,11 +110,16 @@ local function main()
 
 
 	while running do
+		local sig_set = signals.sig_set
+		if not sig_set then
+			return nil, "__signals__ module was not properly initialized"
+		end
+		
 		local sig = ffi.C.sigtimedwait(sig_set, nil, timeout)
 		local err_no = ffi.errno()
-		if sig == sig_list.terminal_close 
-		or sig == sig_list.interrupt 
-		or sig == sig_list.terminate then
+		if sig == util.const.signals_list.terminal_close 
+		or sig == util.const.signals_list.interrupt 
+		or sig == util.const.signals_list.terminate then
 			running = false
 			break
 		elseif sig == -1 and err_no ~= 4 and err_no ~= 11 then
@@ -159,6 +162,9 @@ end
 
 
 local function stop()
+	signals.release()
+
+
 	gpu.release()
 
 
@@ -175,7 +181,7 @@ end
 
 ---------------
 -- MAIN FLOW --
----------------
+--------------
 
 
 -- INITIALISE MODULES
@@ -211,11 +217,9 @@ end
 
 
 
+
 if not main_ok then
 	os.exit(util.const.exit_code.unexpected_err)
 end
-
-
-
 
 os.exit(0)
